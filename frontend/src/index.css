@@ -1,198 +1,335 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ── CSS Variables ─────────────────────────────────────────────────────────── */
+:root {
+  --primary:   #6366f1;
+  --primary-d: #4f46e5;
+  --purple:    #7c3aed;
+  --amber:     #f59e0b;
+  --emerald:   #10b981;
+  --red:       #ef4444;
+  --bg:        #f8fafc;
+}
+
 @layer base {
   * { box-sizing: border-box; }
 
+  html { scroll-behavior: smooth; }
+
   body {
-    @apply font-sans bg-slate-50 text-slate-800 antialiased;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: #1e293b;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.025em;
+    font-weight: 800;
   }
 
   ::selection {
-    background-color: #fed7aa; /* accent-200 */
-    color: #7c2d12;             /* accent-900 */
+    background-color: #c7d2fe;
+    color: #3730a3;
   }
 
-  /* Scrollbar */
+  /* ── Custom Scrollbar (indigo) ── */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { @apply bg-slate-100; }
-  ::-webkit-scrollbar-thumb { @apply bg-slate-300 rounded-full; }
-  ::-webkit-scrollbar-thumb:hover { @apply bg-slate-400; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #6366f1, #7c3aed);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #4f46e5; }
 }
 
 @layer components {
 
-  /* ── Buttons ───────────────────────────────────────────────────────────── */
+  /* ── Gradient Buttons ───────────────────────────────────────────────────── */
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5
-           bg-brand-700 text-white font-semibold rounded-lg shadow-sm
-           hover:bg-brand-800 active:bg-brand-900 focus-visible:outline-none
-           focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2
-           transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.5rem;
+    background: linear-gradient(135deg, #6366f1, #7c3aed);
+    color: white;
+    font-weight: 700;
+    border-radius: 0.75rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(99,102,241,0.4);
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
   }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #4f46e5, #6d28d9);
+    box-shadow: 0 6px 20px rgba(99,102,241,0.5);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
 
   .btn-accent {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.625rem 1.25rem;
-    background-color: #f97316;
+    padding: 0.625rem 1.5rem;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
     color: white;
-    font-weight: 600;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+    font-weight: 700;
+    border-radius: 0.75rem;
     border: none;
     cursor: pointer;
-    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(245,158,11,0.4);
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+    text-decoration: none;
   }
-  .btn-accent:hover    { background-color: #ea580c; }
-  .btn-accent:active   { background-color: #c2410c; }
-  .btn-accent:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-accent:hover {
+    background: linear-gradient(135deg, #d97706, #ea580c);
+    box-shadow: 0 6px 20px rgba(245,158,11,0.5);
+    transform: translateY(-1px);
+  }
+  .btn-accent:active { transform: translateY(0); }
+  .btn-accent:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
 
   .btn-outline {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.625rem 1.25rem;
-    background-color: transparent;
+    padding: 0.625rem 1.5rem;
+    background: transparent;
     color: white;
-    font-weight: 600;
-    border-radius: 0.5rem;
-    border: 2px solid rgba(255,255,255,0.6);
+    font-weight: 700;
+    border-radius: 0.75rem;
+    border: 2px solid rgba(255,255,255,0.7);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+    text-decoration: none;
   }
-  .btn-outline:hover { background-color: rgba(255,255,255,0.1); border-color: white; }
+  .btn-outline:hover {
+    background: rgba(255,255,255,0.15);
+    border-color: white;
+    transform: translateY(-1px);
+  }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5
-           bg-white text-brand-700 font-semibold rounded-lg
-           border border-brand-200 hover:bg-brand-50 hover:border-brand-300
-           transition-all duration-200;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background: white;
+    color: #6366f1;
+    font-weight: 700;
+    border-radius: 0.75rem;
+    border: 2px solid #e0e7ff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
   }
+  .btn-secondary:hover {
+    background: #eef2ff;
+    border-color: #6366f1;
+    transform: translateY(-1px);
+  }
+  .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2
-           text-slate-600 font-medium rounded-lg
-           hover:bg-slate-100 hover:text-slate-800
-           transition-all duration-200;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    color: #64748b;
+    font-weight: 600;
+    border-radius: 0.75rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
   }
+  .btn-ghost:hover { background: #f1f5f9; color: #1e293b; }
 
-  /* ── Inputs ────────────────────────────────────────────────────────────── */
+  /* ── Inputs ─────────────────────────────────────────────────────────────── */
 
   .input-field {
-    @apply w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white
-           text-slate-800 placeholder-slate-400
-           focus:outline-none focus:ring-2 focus:ring-brand-700 focus:border-transparent
-           transition duration-200 text-sm;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    border: 2px solid #e2e8f0;
+    background: white;
+    color: #1e293b;
+    font-size: 0.875rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+  .input-field::placeholder { color: #94a3b8; }
+  .input-field:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.12);
   }
 
   .label {
-    @apply block text-sm font-semibold text-slate-700 mb-1.5;
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 0.375rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
-  /* ── Cards ─────────────────────────────────────────────────────────────── */
+  /* ── Cards ──────────────────────────────────────────────────────────────── */
 
   .card {
-    background-color: white;
+    background: white;
     border-radius: 1rem;
-    box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.04);
     border: 1px solid #f1f5f9;
-    transition: all 0.3s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+    transition: all 0.3s ease;
   }
 
   .card-hover:hover {
-    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.10), 0 4px 10px -5px rgba(0,0,0,0.04);
-    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(99,102,241,0.15), 0 8px 16px rgba(0,0,0,0.08);
+    transform: translateY(-6px) scale(1.01);
     cursor: pointer;
   }
 
-  /* ── Nav Link (underline slide-in) ─────────────────────────────────────── */
-
+  /* ── Nav link ────────────────────────────────────────────────────────────── */
   .nav-link {
-    @apply relative text-white/80 hover:text-white text-sm font-medium
-           px-1 py-0.5 transition-colors duration-200;
+    position: relative;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.25rem 0.25rem;
+    transition: color 0.2s;
+    text-decoration: none;
   }
-
+  .nav-link:hover { color: white; }
   .nav-link::after {
     content: '';
     position: absolute;
     left: 0;
-    bottom: 0;
+    bottom: -2px;
     width: 0;
     height: 2px;
-    background-color: #f97316; /* accent-500 */
-    transition: all 0.3s;
+    background: linear-gradient(90deg, #f59e0b, #f97316);
+    transition: width 0.3s ease;
     border-radius: 9999px;
   }
+  .nav-link:hover::after { width: 100%; }
 
-  .nav-link:hover::after,
-  .nav-link.active::after {
-    width: 100%;
-  }
-
-  /* ── Skeleton ───────────────────────────────────────────────────────────── */
-
+  /* ── Skeleton shimmer ───────────────────────────────────────────────────── */
   .skeleton {
-    background: linear-gradient(
-      90deg,
-      #f1f5f9 25%,
-      #e8edf5 50%,
-      #f1f5f9 75%
-    );
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
     background-size: 400px 100%;
-    border-radius: 0.25rem;
+    border-radius: 0.5rem;
     animation: shimmer 1.6s ease-in-out infinite;
   }
 
-  /* ── Step indicator ─────────────────────────────────────────────────────── */
-
+  /* ── Step indicators ────────────────────────────────────────────────────── */
   .step-done {
-    @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white border-2;
-    background-color: #1a3c6e;
-    border-color: #1a3c6e;
+    width: 2.5rem; height: 2.5rem;
+    border-radius: 9999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.875rem; font-weight: 800; color: white;
+    background: linear-gradient(135deg, #6366f1, #7c3aed);
+    box-shadow: 0 4px 12px rgba(99,102,241,0.4);
   }
-
   .step-current {
-    @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white border-2;
-    background-color: #f97316;
-    border-color: #f97316;
-    animation: pulseRing 2s ease-in-out infinite;
+    width: 2.5rem; height: 2.5rem;
+    border-radius: 9999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.875rem; font-weight: 800; color: white;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    box-shadow: 0 4px 12px rgba(245,158,11,0.4);
+    animation: pulseGlow 2s ease-in-out infinite;
   }
-
   .step-upcoming {
-    @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold
-           bg-white text-slate-400 border-2 border-slate-300;
+    width: 2.5rem; height: 2.5rem;
+    border-radius: 9999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.875rem; font-weight: 700;
+    background: white;
+    color: #94a3b8;
+    border: 2px solid #e2e8f0;
   }
 
-  /* ── Status dot badge ───────────────────────────────────────────────────── */
+  /* ── Status pill ────────────────────────────────────────────────────────── */
   .status-pill {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
   }
 
-  /* ── Table ──────────────────────────────────────────────────────────────── */
+  /* ── Table ───────────────────────────────────────────────────────────────── */
   .th {
-    @apply px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wide
-           whitespace-nowrap select-none cursor-pointer transition-colors;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s;
+    user-select: none;
   }
-  .th:hover { color: #1a3c6e; }
-
+  .th:hover { color: #6366f1; }
   .th-plain {
-    @apply px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wide whitespace-nowrap;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
   }
 
-  /* ── Section heading ────────────────────────────────────────────────────── */
+  /* ── Gradient text ──────────────────────────────────────────────────────── */
+  .gradient-text {
+    background: linear-gradient(135deg, #f59e0b, #f97316, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Glass card ─────────────────────────────────────────────────────────── */
+  .glass {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* ── Section title ──────────────────────────────────────────────────────── */
   .section-title {
-    @apply text-xs font-bold text-slate-400 uppercase tracking-widest mb-3;
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
   }
 }
 
@@ -204,4 +341,95 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  .line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
+
+/* ── Keyframe Animations ───────────────────────────────────────────────────── */
+
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 4px 12px rgba(245,158,11,0.4); }
+  50% { box-shadow: 0 4px 24px rgba(245,158,11,0.7); }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Animation utility classes ─────────────────────────────────────────────── */
+
+.animate-fade-in        { animation: fadeIn 0.5s ease both; }
+.animate-fade-in-up     { animation: fadeInUp 0.5s ease both; }
+.animate-fade-in-down   { animation: fadeInDown 0.4s ease both; }
+.animate-scale-in       { animation: scaleIn 0.4s ease both; }
+.animate-slide-in-left  { animation: slideInLeft 0.5s ease both; }
+.animate-slide-in-right { animation: slideInRight 0.5s ease both; }
+.animate-float          { animation: float 3s ease-in-out infinite; }
+.animate-spin           { animation: spin 1s linear infinite; }
+
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+
+/* ── Hero gradient animation ───────────────────────────────────────────────── */
+.hero-gradient {
+  background: linear-gradient(-45deg, #4338ca, #6366f1, #7c3aed, #a855f7, #ec4899);
+  background-size: 400% 400%;
+  animation: gradientShift 8s ease infinite;
+}
+
+/* ── Glow effects ──────────────────────────────────────────────────────────── */
+.glow-indigo { box-shadow: 0 0 20px rgba(99,102,241,0.5), 0 0 40px rgba(99,102,241,0.2); }
+.glow-amber  { box-shadow: 0 0 20px rgba(245,158,11,0.5), 0 0 40px rgba(245,158,11,0.2); }

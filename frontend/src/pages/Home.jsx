@@ -11,30 +11,35 @@ const CATEGORIES = ['', 'pothole', 'garbage', 'streetlight', 'drainage', 'water'
 const STATUSES   = ['', 'Submitted', 'Verified', 'Assigned', 'In Progress', 'Resolved'];
 const PRIORITIES = ['', 'low', 'medium', 'high'];
 
-const CAT_BUTTONS = [
-  { value: '',             label: 'All',         icon: '🗂️'  },
-  { value: 'pothole',      label: 'Pothole',     icon: '🕳️'  },
-  { value: 'garbage',     label: 'Garbage',     icon: '🗑️'  },
-  { value: 'streetlight', label: 'Streetlight', icon: '💡'  },
-  { value: 'drainage',    label: 'Drainage',    icon: '🌊'  },
-  { value: 'water',       label: 'Water',       icon: '💧'  },
-  { value: 'traffic',     label: 'Traffic',     icon: '🚦'  },
-  { value: 'hazard',      label: 'Hazard',      icon: '⚠️'  },
+const CAT_CONFIG = [
+  { value: '',             label: 'All',         icon: '🗂️',  color: '#6366f1', bg: '#eef2ff' },
+  { value: 'pothole',      label: 'Pothole',     icon: '🕳️',  color: '#dc2626', bg: '#fef2f2' },
+  { value: 'garbage',      label: 'Garbage',     icon: '🗑️',  color: '#16a34a', bg: '#f0fdf4' },
+  { value: 'streetlight',  label: 'Streetlight', icon: '💡',  color: '#b45309', bg: '#fefce8' },
+  { value: 'drainage',     label: 'Drainage',    icon: '🌊',  color: '#1d4ed8', bg: '#eff6ff' },
+  { value: 'water',        label: 'Water',       icon: '💧',  color: '#0e7490', bg: '#ecfeff' },
+  { value: 'traffic',      label: 'Traffic',     icon: '🚦',  color: '#c2410c', bg: '#fff7ed' },
+  { value: 'hazard',       label: 'Hazard',      icon: '⚠️',  color: '#86198f', bg: '#fdf4ff' },
+];
+
+const STATS_CONFIG = [
+  { label: 'Total Issues',  keyFn: (p) => p.total,                       icon: '📊', grad: 'linear-gradient(135deg,#6366f1,#7c3aed)', glow: 'rgba(99,102,241,0.3)' },
+  { label: 'Resolved',      keyFn: (_, iss) => iss.filter(i => i.status === 'Resolved').length,    icon: '✅', grad: 'linear-gradient(135deg,#10b981,#059669)', glow: 'rgba(16,185,129,0.3)' },
+  { label: 'In Progress',   keyFn: (_, iss) => iss.filter(i => i.status === 'In Progress').length, icon: '🔄', grad: 'linear-gradient(135deg,#f59e0b,#f97316)', glow: 'rgba(245,158,11,0.3)' },
 ];
 
 function SkeletonCard() {
   return (
-    <div className="card overflow-hidden">
-      <div className="skeleton w-full h-44" />
-      <div className="p-5 flex flex-col gap-3">
-        <div className="flex gap-2">
-          <div className="skeleton h-6 w-24 rounded-full" />
-          <div className="skeleton h-6 w-16 rounded-full" />
+    <div style={{ background:'white', borderRadius:'1.25rem', overflow:'hidden', border:'1px solid #f1f5f9', boxShadow:'0 2px 8px rgba(0,0,0,0.06)' }}>
+      <div className="skeleton" style={{ width:'100%', height:'11rem' }} />
+      <div style={{ padding:'1.125rem', display:'flex', flexDirection:'column', gap:'0.625rem' }}>
+        <div style={{ display:'flex', gap:'0.5rem' }}>
+          <div className="skeleton" style={{ height:'1.25rem', width:'5rem', borderRadius:'9999px' }} />
+          <div className="skeleton" style={{ height:'1.25rem', width:'3.5rem', borderRadius:'9999px' }} />
         </div>
-        <div className="skeleton h-5 w-4/5" />
-        <div className="skeleton h-5 w-3/5" />
-        <div className="skeleton h-4 w-2/5 rounded-full" />
-        <div className="skeleton h-4 w-full mt-2" />
+        <div className="skeleton" style={{ height:'1rem', width:'80%' }} />
+        <div className="skeleton" style={{ height:'1rem', width:'60%' }} />
+        <div className="skeleton" style={{ height:'0.75rem', width:'40%', borderRadius:'9999px' }} />
       </div>
     </div>
   );
@@ -59,171 +64,223 @@ export default function Home() {
   }, [filters, dispatch]);
 
   const handleFilter = (e) => setFilters({ ...filters, [e.target.name]: e.target.value, page: 1 });
-
   const scrollToIssues = () => document.getElementById('issues-section')?.scrollIntoView({ behavior: 'smooth' });
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div style={{ minHeight:'100vh', background:'#f8fafc', display:'flex', flexDirection:'column' }}>
 
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative bg-brand-900 text-white overflow-hidden">
-        {/* Subtle dot pattern */}
-        <div className="absolute inset-0 opacity-5"
-          style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700" style={{ opacity: 0.95 }} />
+      {/* ── HERO ─────────────────────────────────────────────────────────────── */}
+      <section className="hero-gradient" style={{ position:'relative', overflow:'hidden', color:'white' }}>
+        {/* Dot pattern overlay */}
+        <div style={{
+          position:'absolute', inset:0, opacity:0.07,
+          backgroundImage:'radial-gradient(circle, #fff 1px, transparent 1px)',
+          backgroundSize:'28px 28px',
+        }} />
+        {/* Floating blobs */}
+        <div className="animate-float" style={{
+          position:'absolute', top:'-5rem', right:'-5rem',
+          width:'22rem', height:'22rem', borderRadius:'9999px',
+          background:'rgba(255,255,255,0.06)',
+          filter:'blur(40px)',
+        }} />
+        <div className="animate-float delay-300" style={{
+          position:'absolute', bottom:'-4rem', left:'-4rem',
+          width:'18rem', height:'18rem', borderRadius:'9999px',
+          background:'rgba(255,255,255,0.05)',
+          filter:'blur(40px)',
+        }} />
 
-        <div className="relative max-w-5xl mx-auto px-4 py-20 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20
-            text-white/80 text-sm font-medium px-4 py-1.5 rounded-full mb-6 animate-fade-in">
+        <div style={{ position:'relative', maxWidth:'64rem', margin:'0 auto', padding:'5rem 1.5rem 4rem', textAlign:'center' }}>
+          {/* Badge */}
+          <div className="animate-fade-in glass" style={{
+            display:'inline-flex', alignItems:'center', gap:'0.5rem',
+            padding:'0.375rem 1rem', borderRadius:'9999px',
+            fontSize:'0.75rem', fontWeight:700, color:'rgba(255,255,255,0.9)',
+            marginBottom:'1.5rem',
+          }}>
             🏙️ Civic Issue Portal — Government of Jharkhand
           </div>
 
-          <h1 className="text-5xl md:text-6xl font-extrabold mb-5 leading-tight animate-fade-in-up text-balance">
+          {/* Headline */}
+          <h1 className="animate-fade-in-up" style={{
+            fontSize:'clamp(2.5rem, 6vw, 4rem)',
+            fontWeight:900, lineHeight:1.1,
+            color:'white', marginBottom:'1.25rem',
+            textShadow:'0 2px 20px rgba(0,0,0,0.2)',
+          }}>
             Report. Track.{' '}
-            <span className="text-accent-400">Resolve.</span>
+            <span className="gradient-text" style={{
+              background:'linear-gradient(135deg,#fbbf24,#f97316,#ec4899)',
+              WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
+              backgroundClip:'text',
+            }}>Resolve.</span>
           </h1>
 
-          <p className="text-white/70 text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed animate-fade-in-up">
+          <p className="animate-fade-in-up delay-100" style={{
+            color:'rgba(255,255,255,0.75)', fontSize:'1.125rem',
+            maxWidth:'38rem', margin:'0 auto 2.5rem',
+            lineHeight:1.7,
+          }}>
             Help build a better city by reporting civic issues in your neighbourhood.
             Every report matters and drives real change.
           </p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-wrap gap-4 justify-center mb-12 animate-fade-in-up">
+          <div className="animate-fade-in-up delay-200" style={{
+            display:'flex', flexWrap:'wrap', gap:'1rem',
+            justifyContent:'center', marginBottom:'3rem',
+          }}>
             {isAuthenticated ? (
-              <Link to="/report" className="btn-accent px-7 py-3 text-base rounded-xl">
+              <Link to="/report" className="btn-accent" style={{
+                padding: '0.875rem 2rem', fontSize:'1rem', borderRadius:'0.875rem',
+                boxShadow:'0 6px 20px rgba(245,158,11,0.5)',
+              }}>
                 🔔 Report an Issue
               </Link>
             ) : (
-              <Link to="/register" className="btn-accent px-7 py-3 text-base rounded-xl">
-                🔔 Get Started
+              <Link to="/register" className="btn-accent" style={{
+                padding: '0.875rem 2rem', fontSize:'1rem', borderRadius:'0.875rem',
+                boxShadow:'0 6px 20px rgba(245,158,11,0.5)',
+              }}>
+                🔔 Get Started Free
               </Link>
             )}
-            <button onClick={scrollToIssues} className="btn-outline px-7 py-3 text-base rounded-xl">
+            <button onClick={scrollToIssues} className="btn-outline" style={{
+              padding:'0.875rem 2rem', fontSize:'1rem', borderRadius:'0.875rem',
+            }}>
               View All Issues ↓
             </button>
           </div>
 
-          {/* Category icons */}
-          <div className="flex flex-wrap gap-6 justify-center animate-fade-in">
-            {[
-              { icon: '🕳️', label: 'Potholes'    },
-              { icon: '💡', label: 'Streetlights' },
-              { icon: '🗑️', label: 'Garbage'      },
-              { icon: '💧', label: 'Water'         },
-              { icon: '⚠️', label: 'Hazards'      },
-              { icon: '🚦', label: 'Traffic'       },
-            ].map(({ icon, label }) => (
-              <button
-                key={label}
-                onClick={() => { setFilters(f => ({ ...f, category: label.toLowerCase().replace('s',''), page: 1 })); scrollToIssues(); }}
-                className="flex flex-col items-center gap-1.5 bg-white/10 hover:bg-white/20
-                  border border-white/15 hover:border-white/30 px-4 py-3 rounded-xl
-                  transition-all duration-200 group"
-              >
-                <span className="text-2xl group-hover:scale-110 transition-transform">{icon}</span>
-                <span className="text-xs text-white/70 font-medium">{label}</span>
-              </button>
+          {/* Floating stat cards */}
+          <div className="animate-fade-in delay-300" style={{
+            display:'flex', flexWrap:'wrap', gap:'1rem', justifyContent:'center',
+          }}>
+            {STATS_CONFIG.map(({ label, keyFn, icon, grad, glow }) => (
+              <div key={label} className="glass animate-float" style={{
+                padding:'1rem 1.5rem', borderRadius:'1rem',
+                display:'flex', alignItems:'center', gap:'0.75rem',
+                minWidth:'9rem',
+              }}>
+                <div style={{
+                  width:'2.5rem', height:'2.5rem', borderRadius:'0.75rem',
+                  background: grad, display:'flex', alignItems:'center', justifyContent:'center',
+                  fontSize:'1.125rem',
+                  boxShadow: `0 4px 12px ${glow}`,
+                }}>
+                  {icon}
+                </div>
+                <div style={{ textAlign:'left' }}>
+                  <p style={{ fontSize:'1.5rem', fontWeight:900, color:'white', lineHeight:1, margin:0 }}>
+                    {keyFn(pagination, issues)}
+                  </p>
+                  <p style={{ fontSize:'0.7rem', color:'rgba(255,255,255,0.65)', fontWeight:600, margin:0 }}>{label}</p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Stats + Toggle Bar ────────────────────────────────────────────── */}
-      <section className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap gap-6 items-center justify-between">
-          <div className="flex gap-8">
-            <div className="text-center">
-              <p className="text-2xl font-extrabold text-brand-700">{pagination.total}</p>
-              <p className="text-xs text-slate-500 font-medium">Total Issues</p>
-            </div>
-            <div className="hidden sm:block w-px bg-slate-200" />
-            <div className="text-center">
-              <p className="text-2xl font-extrabold text-green-600">
-                {issues.filter(i => i.status === 'Resolved').length}
-              </p>
-              <p className="text-xs text-slate-500 font-medium">Resolved</p>
-            </div>
-            <div className="hidden sm:block w-px bg-slate-200" />
-            <div className="text-center">
-              <p className="text-2xl font-extrabold text-accent-500">
-                {issues.filter(i => i.status === 'In Progress').length}
-              </p>
-              <p className="text-xs text-slate-500 font-medium">In Progress</p>
-            </div>
-          </div>
-
-          {/* View toggle */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-            {[['card','🃏 Cards'],['map','🗺️ Map']].map(([mode, label]) => (
-              <button key={mode} onClick={() => setViewMode(mode)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold
-                  transition-all duration-200
-                  ${viewMode === mode
-                    ? 'bg-white text-brand-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'}`}>
-                {label}
-              </button>
-            ))}
+      {/* ── CATEGORY PILLS ────────────────────────────────────────────────────── */}
+      <section style={{ background:'white', borderBottom:'1px solid #f1f5f9', padding:'1rem 1.5rem' }}>
+        <div style={{ maxWidth:'80rem', margin:'0 auto' }}>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:'0.5rem', alignItems:'center' }}>
+            {CAT_CONFIG.map(({ value, label, icon, color, bg }) => {
+              const active = filters.category === value;
+              return (
+                <button key={value}
+                  onClick={() => setFilters(f => ({ ...f, category: value, page: 1 }))}
+                  style={{
+                    display:'inline-flex', alignItems:'center', gap:'0.375rem',
+                    padding:'0.4rem 0.875rem', borderRadius:'9999px',
+                    fontSize:'0.75rem', fontWeight:700, cursor:'pointer',
+                    transition:'all 0.2s ease',
+                    background: active ? color : bg,
+                    color: active ? 'white' : color,
+                    border: `2px solid ${active ? color : 'transparent'}`,
+                    boxShadow: active ? `0 4px 12px ${color}40` : 'none',
+                    transform: active ? 'scale(1.05)' : 'scale(1)',
+                  }}
+                >
+                  {icon} {label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ── Category Pills ────────────────────────────────────────────────── */}
-      <section className="bg-white border-b border-slate-100 px-4 py-3">
-        <div className="max-w-7xl mx-auto flex flex-wrap gap-2">
-          {CAT_BUTTONS.map(({ value, label, icon }) => (
-            <button key={value}
-              onClick={() => setFilters(f => ({ ...f, category: value, page: 1 }))}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm
-                font-medium border transition-all duration-150
-                ${filters.category === value
-                  ? 'bg-brand-700 text-white border-brand-700 shadow-sm'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-brand-400 hover:text-brand-700'}`}>
-              {icon} {label}
-            </button>
-          ))}
-        </div>
-      </section>
+      {/* ── FILTER BAR ────────────────────────────────────────────────────────── */}
+      <section style={{ maxWidth:'80rem', margin:'0 auto', width:'100%', padding:'1rem 1.5rem 0.5rem' }}>
+        <div style={{ display:'flex', flexWrap:'wrap', gap:'0.75rem', alignItems:'center' }}>
+          <span style={{ fontSize:'0.75rem', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.05em' }}>
+            Filter:
+          </span>
 
-      {/* ── Filter Bar ────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto w-full px-4 pt-5 pb-3">
-        <div className="flex flex-wrap gap-3 items-center">
-          <span className="text-sm font-semibold text-slate-400">Filter:</span>
-          <select name="status" value={filters.status} onChange={handleFilter}
-            className="input-field !w-auto text-sm">
+          <select name="status" value={filters.status} onChange={handleFilter} className="input-field"
+            style={{ width:'auto', padding:'0.5rem 0.875rem', fontSize:'0.8rem' }}>
             <option value="">All Statuses</option>
             {STATUSES.slice(1).map(s => <option key={s} value={s}>{s}</option>)}
           </select>
-          <select name="priority" value={filters.priority} onChange={handleFilter}
-            className="input-field !w-auto text-sm capitalize">
+
+          <select name="priority" value={filters.priority} onChange={handleFilter} className="input-field"
+            style={{ width:'auto', padding:'0.5rem 0.875rem', fontSize:'0.8rem', textTransform:'capitalize' }}>
             <option value="">All Priorities</option>
-            {PRIORITIES.slice(1).map(p => <option key={p} value={p} className="capitalize">{p}</option>)}
+            {PRIORITIES.slice(1).map(p => <option key={p} value={p} style={{ textTransform:'capitalize' }}>{p}</option>)}
           </select>
+
+          {/* View toggle */}
+          <div style={{
+            display:'flex', alignItems:'center', gap:'0.25rem',
+            background:'#f1f5f9', padding:'0.25rem', borderRadius:'0.75rem',
+            marginLeft:'auto',
+          }}>
+            {[['card','🃏 Cards'],['map','🗺️ Map']].map(([mode, label]) => (
+              <button key={mode} onClick={() => setViewMode(mode)} style={{
+                padding:'0.375rem 0.875rem', borderRadius:'0.625rem',
+                fontSize:'0.8rem', fontWeight:700, cursor:'pointer',
+                background: viewMode === mode ? 'white' : 'transparent',
+                color: viewMode === mode ? '#6366f1' : '#64748b',
+                boxShadow: viewMode === mode ? '0 2px 8px rgba(0,0,0,0.08)' : 'none',
+                border:'none', transition:'all 0.2s ease',
+              }}>{label}</button>
+            ))}
+          </div>
+
           {(filters.category || filters.status || filters.priority) && (
-            <button onClick={() => setFilters({ category: '', status: '', priority: '', page: 1 })}
-              className="text-xs text-accent-600 hover:underline font-semibold">
-              ✕ Clear all
+            <button onClick={() => setFilters({ category:'', status:'', priority:'', page:1 })}
+              style={{
+                fontSize:'0.75rem', fontWeight:700, color:'#ef4444',
+                background:'#fef2f2', border:'1px solid #fecaca',
+                padding:'0.375rem 0.75rem', borderRadius:'9999px', cursor:'pointer',
+              }}>
+              ✕ Clear filters
             </button>
           )}
-          <span className="ml-auto text-xs text-slate-400">
+
+          <span style={{ fontSize:'0.75rem', color:'#94a3b8' }}>
             {pagination.total} issue{pagination.total !== 1 ? 's' : ''}
           </span>
         </div>
       </section>
 
-      {/* ── Issues / Map ──────────────────────────────────────────────────── */}
-      <main id="issues-section" className="max-w-7xl mx-auto w-full px-4 pb-16 flex-1">
+      {/* ── ISSUES / MAP ──────────────────────────────────────────────────────── */}
+      <main id="issues-section" style={{ maxWidth:'80rem', margin:'0 auto', width:'100%', padding:'1rem 1.5rem 4rem', flex:1 }}>
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl
-            text-sm mb-6 flex items-center gap-2">
+          <div style={{
+            background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626',
+            padding:'0.875rem 1rem', borderRadius:'0.875rem',
+            fontSize:'0.875rem', marginBottom:'1.5rem',
+            display:'flex', alignItems:'center', gap:'0.5rem',
+          }}>
             ⚠️ {error}
           </div>
         )}
 
         {viewMode === 'map' && (
-          <div className="pt-4">
+          <div style={{ paddingTop:'1rem' }}>
             <Suspense fallback={<Spinner label="Loading map…" />}>
               {loading ? <Spinner label="Fetching issues…" /> : <MapView issues={issues} />}
             </Suspense>
@@ -232,17 +289,19 @@ export default function Home() {
 
         {viewMode === 'card' && (
           loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(300px, 1fr))', gap:'1.5rem', paddingTop:'0.5rem' }}>
               {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
             </div>
           ) : issues.length === 0 ? (
-            <div className="text-center py-24 animate-fade-in">
-              <div className="text-7xl mb-4">🔍</div>
-              <h2 className="text-xl font-bold text-slate-600">No issues found</h2>
-              <p className="text-slate-400 mt-2 text-sm">Try adjusting your filters or check back later.</p>
+            <div className="animate-fade-in" style={{ textAlign:'center', padding:'6rem 0' }}>
+              <div style={{ fontSize:'5rem', marginBottom:'1rem' }}>🔍</div>
+              <h2 style={{ fontSize:'1.25rem', fontWeight:800, color:'#334155' }}>No issues found</h2>
+              <p style={{ color:'#94a3b8', marginTop:'0.5rem', fontSize:'0.875rem' }}>
+                Try adjusting your filters or check back later.
+              </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(300px, 1fr))', gap:'1.5rem', paddingTop:'0.5rem' }}>
               {issues.map((issue) => (
                 <IssueCard key={issue._id} issue={issue}
                   onClick={() => navigate(`/issues/${issue._id}`)} />
@@ -253,21 +312,25 @@ export default function Home() {
 
         {/* Pagination */}
         {pagination.pages > 1 && (
-          <div className="flex justify-center gap-2 mt-10">
-            <button disabled={filters.page <= 1}
+          <div style={{ display:'flex', justifyContent:'center', gap:'0.75rem', marginTop:'2.5rem', alignItems:'center' }}>
+            <button
+              disabled={filters.page <= 1}
               onClick={() => setFilters(f => ({ ...f, page: f.page - 1 }))}
-              className="btn-secondary text-sm px-4 py-2 disabled:opacity-40">
-              ← Prev
-            </button>
-            <span className="px-4 py-2 text-sm text-slate-600 font-medium bg-white
-              rounded-lg border border-slate-200">
+              className="btn-secondary"
+              style={{ fontSize:'0.875rem', padding:'0.5rem 1.25rem', opacity: filters.page <= 1 ? 0.4 : 1 }}
+            >← Prev</button>
+            <span style={{
+              padding:'0.5rem 1.25rem', fontSize:'0.875rem', fontWeight:700,
+              color:'#6366f1', background:'#eef2ff', borderRadius:'0.75rem',
+            }}>
               {pagination.page} / {pagination.pages}
             </span>
-            <button disabled={filters.page >= pagination.pages}
+            <button
+              disabled={filters.page >= pagination.pages}
               onClick={() => setFilters(f => ({ ...f, page: f.page + 1 }))}
-              className="btn-secondary text-sm px-4 py-2 disabled:opacity-40">
-              Next →
-            </button>
+              className="btn-secondary"
+              style={{ fontSize:'0.875rem', padding:'0.5rem 1.25rem', opacity: filters.page >= pagination.pages ? 0.4 : 1 }}
+            >Next →</button>
           </div>
         )}
       </main>

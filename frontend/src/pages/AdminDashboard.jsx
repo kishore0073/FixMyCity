@@ -4,62 +4,72 @@ import { fetchIssues } from '../redux/slices/issueSlice';
 import api from '../utils/api';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer,
+  Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-const STATUSES    = ['Submitted', 'Verified', 'Assigned', 'In Progress', 'Resolved'];
-const DEPARTMENTS = ['Sanitation', 'Public Works', 'Electricity', 'Water Supply', 'Traffic', 'Roads'];
-const CATEGORIES  = ['pothole', 'garbage', 'streetlight', 'drainage', 'water', 'traffic', 'hazard'];
+const STATUSES     = ['Submitted','Verified','Assigned','In Progress','Resolved'];
+const DEPARTMENTS  = ['Sanitation','Public Works','Electricity','Water Supply','Traffic','Roads'];
+const CATEGORIES   = ['pothole','garbage','streetlight','drainage','water','traffic','hazard'];
+const CATEGORY_ICONS = { pothole:'🕳️', garbage:'🗑️', streetlight:'💡', drainage:'🌊', water:'💧', traffic:'🚦', hazard:'⚠️' };
 
-const CATEGORY_ICONS = {
-  pothole:'🕳️', garbage:'🗑️', streetlight:'💡',
-  drainage:'🌊', water:'💧', traffic:'🚦', hazard:'⚠️',
+const CAT_COLORS   = ['#ef4444','#22c55e','#eab308','#3b82f6','#06b6d4','#f97316','#d946ef'];
+
+const STATUS_CFG = {
+  'Submitted':   { bg:'#f1f5f9', text:'#475569', dot:'#94a3b8' },
+  'Verified':    { bg:'#eff6ff', text:'#1d4ed8', dot:'#3b82f6' },
+  'Assigned':    { bg:'#f5f3ff', text:'#6d28d9', dot:'#7c3aed' },
+  'In Progress': { bg:'#fff7ed', text:'#c2410c', dot:'#f97316' },
+  'Resolved':    { bg:'#f0fdf4', text:'#15803d', dot:'#22c55e' },
 };
 
-const STATUS_BADGE = {
-  'Submitted':   'bg-slate-100 text-slate-600',
-  'Verified':    'bg-blue-100 text-blue-700',
-  'Assigned':    'bg-purple-100 text-purple-700',
-  'In Progress': 'bg-orange-100 text-orange-700',
-  'Resolved':    'bg-green-100 text-green-700',
+const PRIORITY_CFG = {
+  high:   { bg:'#fef2f2', text:'#dc2626' },
+  medium: { bg:'#fff7ed', text:'#c2410c' },
+  low:    { bg:'#f0fdf4', text:'#15803d' },
 };
 
-const PRIORITY_BADGE = {
-  high:   'bg-red-100 text-red-700',
-  medium: 'bg-accent-100 text-accent-700',
-  low:    'bg-green-100 text-green-700',
-};
+const STAT_CARDS = [
+  { key:'total',      label:'Total Issues',  icon:'📊', grad:'linear-gradient(135deg,#6366f1,#7c3aed)', glow:'rgba(99,102,241,0.35)',  darkText:'#4338ca' },
+  { key:'resolved',   label:'Resolved',      icon:'✅', grad:'linear-gradient(135deg,#10b981,#059669)', glow:'rgba(16,185,129,0.35)',  darkText:'#047857' },
+  { key:'pending',    label:'Pending',       icon:'🕐', grad:'linear-gradient(135deg,#f59e0b,#f97316)', glow:'rgba(245,158,11,0.35)',  darkText:'#b45309' },
+  { key:'inProgress', label:'In Progress',   icon:'🔄', grad:'linear-gradient(135deg,#7c3aed,#a855f7)', glow:'rgba(124,58,237,0.35)',  darkText:'#6d28d9' },
+];
 
-// ─── Stat Card ────────────────────────────────────────────────────────────────
-function StatCard({ label, value, icon, iconBg, valueClr }) {
+function StatCard({ label, value, icon, grad, glow, darkText }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-5 flex items-center gap-4">
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 ${iconBg}`}>
-        {icon}
-      </div>
+    <div className="animate-fade-in-up" style={{
+      background:'white', borderRadius:'1.25rem',
+      border:'1px solid #f1f5f9',
+      boxShadow:`0 4px 16px ${glow}, 0 2px 6px rgba(0,0,0,0.04)`,
+      padding:'1.25rem', display:'flex', alignItems:'center', gap:'1rem',
+      transition:'all 0.3s ease',
+    }}>
+      <div style={{
+        width:'3.5rem', height:'3.5rem', borderRadius:'1rem',
+        background: grad, display:'flex', alignItems:'center', justifyContent:'center',
+        fontSize:'1.5rem', flexShrink:0,
+        boxShadow:`0 4px 12px ${glow}`,
+      }}>{icon}</div>
       <div>
-        <p className={`text-3xl font-extrabold leading-none ${valueClr}`}>{value}</p>
-        <p className="text-sm text-slate-500 mt-0.5 font-medium">{label}</p>
+        <p style={{ fontSize:'2rem', fontWeight:900, color:darkText, lineHeight:1, margin:0 }}>{value}</p>
+        <p style={{ fontSize:'0.8rem', color:'#64748b', fontWeight:600, margin:0, marginTop:'0.125rem' }}>{label}</p>
       </div>
     </div>
   );
 }
 
-// ─── Skeleton row ─────────────────────────────────────────────────────────────
 function SkeletonRow() {
   return (
-    <tr className="border-b border-slate-50">
-      {[8, 40, 20, 16, 24, 20, 16, 12, 32].map((w, i) => (
-        <td key={i} className="px-4 py-4">
-          <div className={`skeleton h-4 rounded w-${w}`} style={{ width: `${w * 4}px` }} />
+    <tr style={{ borderBottom:'1px solid #f1f5f9' }}>
+      {[32,160,80,60,80,80,60,32,120].map((w, i) => (
+        <td key={i} style={{ padding:'1rem' }}>
+          <div className="skeleton" style={{ height:'0.875rem', width:w, borderRadius:'0.25rem' }} />
         </td>
       ))}
     </tr>
   );
 }
 
-// ─── Main Component ───────────────────────────────────────────────────────────
 export default function AdminDashboard() {
   const dispatch = useDispatch();
   const { issues: reduxIssues, loading: reduxLoading } = useSelector((s) => s.issues);
@@ -67,184 +77,202 @@ export default function AdminDashboard() {
   const [issues,   setIssues]   = useState([]);
   const [updating, setUpdating] = useState(new Set());
   const [flash,    setFlash]    = useState({});
-  const [sort,     setSort]     = useState({ key: 'createdAt', dir: 'desc' });
-  const [filters,  setFilters]  = useState({ category: '', status: '', department: '' });
+  const [sort,     setSort]     = useState({ key:'createdAt', dir:'desc' });
+  const [filters,  setFilters]  = useState({ category:'', status:'', department:'' });
 
-  useEffect(() => { dispatch(fetchIssues({ limit: 200 })); }, [dispatch]);
+  useEffect(() => { dispatch(fetchIssues({ limit:200 })); }, [dispatch]);
   useEffect(() => { setIssues(reduxIssues); }, [reduxIssues]);
 
-  // ── Derived stats ──────────────────────────────────────────────────────────
   const total      = issues.length;
-  const resolved   = issues.filter((i) => i.status === 'Resolved').length;
-  const inProgress = issues.filter((i) => i.status === 'In Progress').length;
-  const pending    = issues.filter((i) => ['Submitted','Verified','Assigned'].includes(i.status)).length;
+  const resolved   = issues.filter(i => i.status === 'Resolved').length;
+  const inProgress = issues.filter(i => i.status === 'In Progress').length;
+  const pending    = issues.filter(i => ['Submitted','Verified','Assigned'].includes(i.status)).length;
 
-  // ── Filter ─────────────────────────────────────────────────────────────────
-  const filtered = issues.filter((issue) => {
-    if (filters.category   && issue.category          !== filters.category) return false;
-    if (filters.status     && issue.status            !== filters.status)   return false;
-    if (filters.department && !(issue.assignedDepartment || '')
-          .toLowerCase().includes(filters.department.toLowerCase()))        return false;
+  const statValues  = { total, resolved, pending, inProgress };
+
+  const filtered = issues.filter(issue => {
+    if (filters.category   && issue.category !== filters.category) return false;
+    if (filters.status     && issue.status   !== filters.status)   return false;
+    if (filters.department && !(issue.assignedDepartment||'').toLowerCase().includes(filters.department.toLowerCase())) return false;
     return true;
   });
 
-  // ── Sort ───────────────────────────────────────────────────────────────────
   const sorted = [...filtered].sort((a, b) => {
     const av = a[sort.key], bv = b[sort.key];
     if (sort.dir === 'asc') return av > bv ? 1 : -1;
     return av < bv ? 1 : -1;
   });
 
-  const toggleSort = (key) => {
-    setSort(s => s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' });
-  };
+  const toggleSort = (key) => setSort(s => s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir:'asc' });
+  const sortIcon   = (key) => sort.key !== key ? <span style={{ color:'#cbd5e1', marginLeft:'0.25rem' }}>↕</span>
+    : <span style={{ color:'#6366f1', marginLeft:'0.25rem' }}>{sort.dir === 'asc' ? '↑' : '↓'}</span>;
 
-  const sortIcon = (key) => {
-    if (sort.key !== key) return <span className="text-slate-300 ml-1">↕</span>;
-    return <span className="text-accent-500 ml-1">{sort.dir === 'asc' ? '↑' : '↓'}</span>;
-  };
-
-  // ── PATCH handler ──────────────────────────────────────────────────────────
   const handleAction = useCallback(async (issueId, field, value) => {
     if (!value) return;
-    setIssues((prev) => prev.map((i) => i._id === issueId ? { ...i, [field]: value } : i));
-    setUpdating((prev) => new Set(prev).add(issueId));
+    setIssues(prev => prev.map(i => i._id === issueId ? { ...i, [field]: value } : i));
+    setUpdating(prev => new Set(prev).add(issueId));
     try {
       const payload = field === 'status' ? { status: value } : { assignedDepartment: value };
       await api.patch(`/issues/${issueId}`, payload);
-      setFlash((prev) => ({ ...prev, [issueId]: 'success' }));
-      setTimeout(() => setFlash((prev) => { const n = { ...prev }; delete n[issueId]; return n; }), 1500);
-    } catch (err) {
+      setFlash(prev => ({ ...prev, [issueId]:'success' }));
+      setTimeout(() => setFlash(prev => { const n={...prev}; delete n[issueId]; return n; }), 1500);
+    } catch {
       setIssues(reduxIssues);
-      setFlash((prev) => ({ ...prev, [issueId]: 'error' }));
-      setTimeout(() => setFlash((prev) => { const n = { ...prev }; delete n[issueId]; return n; }), 2000);
+      setFlash(prev => ({ ...prev, [issueId]:'error' }));
+      setTimeout(() => setFlash(prev => { const n={...prev}; delete n[issueId]; return n; }), 2000);
     } finally {
-      setUpdating((prev) => { const n = new Set(prev); n.delete(issueId); return n; });
+      setUpdating(prev => { const n=new Set(prev); n.delete(issueId); return n; });
     }
   }, [reduxIssues]);
 
-  const clearFilters = () => setFilters({ category: '', status: '', department: '' });
-  const hasFilters   = filters.category || filters.status || filters.department;
+  const clearFilters  = () => setFilters({ category:'', status:'', department:'' });
+  const hasFilters    = filters.category || filters.status || filters.department;
+
+  const chartData = CATEGORIES.map((cat, i) => ({
+    name: cat.charAt(0).toUpperCase() + cat.slice(1),
+    count: issues.filter(i => i.category === cat).length,
+    fill: CAT_COLORS[i],
+  }));
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div style={{ minHeight:'100vh', background:'#f8fafc', fontFamily:"'Inter',sans-serif" }}>
 
-        {/* ── Page Header ─────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-between mb-8">
+      {/* ── GRADIENT HEADER ────────────────────────────────────────────────── */}
+      <div className="hero-gradient" style={{ padding:'2rem 1.5rem 4.5rem', position:'relative', overflow:'hidden' }}>
+        <div style={{ position:'absolute', inset:0, opacity:0.05,
+          backgroundImage:'radial-gradient(circle, #fff 1px, transparent 1px)',
+          backgroundSize:'28px 28px',
+        }} />
+        <div style={{ maxWidth:'88rem', margin:'0 auto', position:'relative', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'1rem' }}>
           <div>
-            <h1 className="text-3xl font-extrabold text-brand-900">🛡️ Admin Dashboard</h1>
-            <p className="text-slate-500 text-sm mt-1">Monitor and resolve civic issues across the city</p>
+            <h1 style={{ fontSize:'1.875rem', fontWeight:900, color:'white', margin:0, textShadow:'0 2px 12px rgba(0,0,0,0.2)' }}>
+              🛡️ Admin Dashboard
+            </h1>
+            <p style={{ color:'rgba(255,255,255,0.7)', fontSize:'0.875rem', margin:'0.25rem 0 0' }}>
+              Monitor and resolve civic issues across the city
+            </p>
           </div>
-          <div className="hidden sm:flex items-center gap-2 bg-brand-700 text-white text-xs font-semibold
-            px-4 py-2 rounded-xl">
-            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+          <div style={{
+            display:'flex', alignItems:'center', gap:'0.5rem',
+            background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.25)',
+            padding:'0.5rem 1rem', borderRadius:'2rem',
+            color:'white', fontSize:'0.8rem', fontWeight:700,
+          }}>
+            <span style={{ width:'8px', height:'8px', background:'#4ade80', borderRadius:'9999px', animation:'pulseGlow 2s infinite' }} />
             Live Dashboard
           </div>
         </div>
+      </div>
 
-        {/* ── Stats Row ───────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
-          <StatCard label="Total Issues"  value={total}      icon="📋" iconBg="bg-brand-50"  valueClr="text-brand-700" />
-          <StatCard label="Resolved"      value={resolved}   icon="✅" iconBg="bg-green-50"  valueClr="text-green-600" />
-          <StatCard label="Pending"       value={pending}    icon="🕐" iconBg="bg-accent-50" valueClr="text-accent-600" />
-          <StatCard label="In Progress"   value={inProgress} icon="🔄" iconBg="bg-purple-50" valueClr="text-purple-600" />
+      <div style={{ maxWidth:'88rem', margin:'-2.5rem auto 0', padding:'0 1.5rem 4rem' }}>
+
+        {/* ── STAT CARDS ─────────────────────────────────────────────────────── */}
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:'1rem', marginBottom:'1.5rem' }}>
+          {STAT_CARDS.map(({ key, label, icon, grad, glow, darkText }) => (
+            <StatCard key={key} label={label} value={statValues[key]} icon={icon} grad={grad} glow={glow} darkText={darkText} />
+          ))}
         </div>
 
-        {/* ── Chart ───────────────────────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-5 mb-5">
-          <p className="section-title">Issues by Category</p>
+        {/* ── CHART ──────────────────────────────────────────────────────────── */}
+        <div style={{
+          background:'white', borderRadius:'1.25rem', border:'1px solid #f1f5f9',
+          boxShadow:'0 2px 12px rgba(0,0,0,0.06)', padding:'1.5rem', marginBottom:'1.25rem',
+        }}>
+          <p style={{ fontSize:'0.7rem', fontWeight:800, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'1rem' }}>
+            Issues by Category
+          </p>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart
-              data={CATEGORIES.map((cat) => ({
-                name: cat.charAt(0).toUpperCase() + cat.slice(1),
-                count: issues.filter((i) => i.category === cat).length,
-              }))}
-              margin={{ top: 4, right: 16, left: -20, bottom: 0 }}
-            >
+            <BarChart data={chartData} margin={{ top:4, right:16, left:-20, bottom:0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
+              <XAxis dataKey="name" tick={{ fontSize:11, fill:'#64748b', fontWeight:600 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize:11, fill:'#64748b' }} />
               <Tooltip
-                contentStyle={{ borderRadius: '0.75rem', border: '1px solid #e2e8f0', fontSize: '12px' }}
-                cursor={{ fill: '#fff7ed' }}
+                contentStyle={{ borderRadius:'0.875rem', border:'1px solid #e2e8f0', fontSize:'12px', fontWeight:600 }}
+                cursor={{ fill:'#f8fafc' }}
               />
-              <Bar dataKey="count" fill="#f97316" radius={[5,5,0,0]} maxBarSize={48}
-                label={{ position: 'top', fontSize: 10, fill: '#94a3b8' }} />
+              <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={48}
+                label={{ position:'top', fontSize:10, fill:'#94a3b8', fontWeight:700 }}>
+                {chartData.map((entry, index) => <Cell key={index} fill={entry.fill} />)}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        {/* ── Filter Bar ──────────────────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card px-5 py-4 mb-5
-          flex flex-wrap gap-3 items-center">
-          <span className="text-sm font-bold text-slate-500 shrink-0">Filter:</span>
-
+        {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}
+        <div style={{
+          background:'white', borderRadius:'1.25rem', border:'1px solid #f1f5f9',
+          boxShadow:'0 2px 8px rgba(0,0,0,0.04)',
+          padding:'1rem 1.25rem', marginBottom:'1.25rem',
+          display:'flex', flexWrap:'wrap', gap:'0.75rem', alignItems:'center',
+        }}>
+          <span style={{ fontSize:'0.75rem', fontWeight:800, color:'#64748b', textTransform:'uppercase', letterSpacing:'0.05em' }}>
+            Filter:
+          </span>
           <select value={filters.category}
-            onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
-            className="input-field !w-auto text-sm">
+            onChange={e => setFilters(f => ({ ...f, category: e.target.value }))}
+            className="input-field" style={{ width:'auto', padding:'0.5rem 0.875rem', fontSize:'0.8rem' }}>
             <option value="">All Categories</option>
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c} className="capitalize">{CATEGORY_ICONS[c]} {c}</option>
-            ))}
+            {CATEGORIES.map(c => <option key={c} value={c} style={{ textTransform:'capitalize' }}>{CATEGORY_ICONS[c]} {c}</option>)}
           </select>
-
           <select value={filters.status}
-            onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
-            className="input-field !w-auto text-sm">
+            onChange={e => setFilters(f => ({ ...f, status: e.target.value }))}
+            className="input-field" style={{ width:'auto', padding:'0.5rem 0.875rem', fontSize:'0.8rem' }}>
             <option value="">All Statuses</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
-
           <input type="text" placeholder="Search department…"
             value={filters.department}
-            onChange={(e) => setFilters((f) => ({ ...f, department: e.target.value }))}
-            className="input-field !w-44 text-sm" />
-
+            onChange={e => setFilters(f => ({ ...f, department: e.target.value }))}
+            className="input-field" style={{ width:'11rem', padding:'0.5rem 0.875rem', fontSize:'0.8rem' }} />
           {hasFilters && (
-            <button onClick={clearFilters}
-              className="text-xs font-semibold text-accent-600 hover:underline">✕ Clear</button>
+            <button onClick={clearFilters} style={{
+              fontSize:'0.75rem', fontWeight:700, color:'#ef4444',
+              background:'#fef2f2', border:'1px solid #fecaca',
+              padding:'0.375rem 0.75rem', borderRadius:'9999px', cursor:'pointer',
+            }}>✕ Clear</button>
           )}
-
-          <span className="ml-auto text-xs text-slate-400 font-medium">
+          <span style={{ marginLeft:'auto', fontSize:'0.75rem', color:'#94a3b8', fontWeight:600 }}>
             {sorted.length} of {total} issues
           </span>
         </div>
 
-        {/* ── Table ───────────────────────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card overflow-hidden">
+        {/* ── TABLE ──────────────────────────────────────────────────────────── */}
+        <div style={{
+          background:'white', borderRadius:'1.25rem', border:'1px solid #f1f5f9',
+          boxShadow:'0 2px 12px rgba(0,0,0,0.06)', overflow:'hidden',
+        }}>
           {reduxLoading ? (
-            <table className="w-full">
+            <table style={{ width:'100%' }}>
               <tbody>{[...Array(6)].map((_, i) => <SkeletonRow key={i} />)}</tbody>
             </table>
           ) : sorted.length === 0 ? (
-            <div className="text-center py-16">
-              <div className="text-5xl mb-3">🔍</div>
-              <p className="text-slate-500 font-semibold">No issues match your filters</p>
+            <div style={{ textAlign:'center', padding:'4rem' }}>
+              <div style={{ fontSize:'3.5rem', marginBottom:'0.75rem' }}>🔍</div>
+              <p style={{ color:'#475569', fontWeight:700 }}>No issues match your filters</p>
               {hasFilters && (
-                <button onClick={clearFilters} className="mt-3 text-sm text-accent-600 hover:underline">
-                  Clear filters
-                </button>
+                <button onClick={clearFilters} style={{
+                  marginTop:'0.75rem', fontSize:'0.875rem', color:'#6366f1',
+                  background:'none', border:'none', cursor:'pointer', fontWeight:700,
+                }}>Clear filters</button>
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
+            <div style={{ overflowX:'auto' }}>
+              <table style={{ width:'100%', fontSize:'0.8125rem', borderCollapse:'collapse' }}>
+                <thead style={{ background:'linear-gradient(135deg,#f8fafc,#f1f5f9)', borderBottom:'2px solid #e2e8f0' }}>
                   <tr>
                     {[
-                      { label: '#',           key: null },
-                      { label: 'Title',       key: 'title' },
-                      { label: 'Category',    key: 'category' },
-                      { label: 'Priority',    key: 'priority' },
-                      { label: 'Status',      key: 'status' },
-                      { label: 'Reported By', key: null },
-                      { label: 'Date',        key: 'createdAt' },
-                      { label: 'Age',         key: 'createdAt' },
-                      { label: 'Actions',     key: null },
+                      { label:'#',           key:null },
+                      { label:'Title',       key:'title' },
+                      { label:'Category',    key:'category' },
+                      { label:'Priority',    key:'priority' },
+                      { label:'Status',      key:'status' },
+                      { label:'Reported By', key:null },
+                      { label:'Date',        key:'createdAt' },
+                      { label:'Age',         key:'createdAt' },
+                      { label:'Actions',     key:null },
                     ].map(({ label, key }) => (
-                      <th key={label}
-                        className={key ? 'th' : 'th-plain'}
+                      <th key={label} className={key ? 'th' : 'th-plain'}
                         onClick={key ? () => toggleSort(key) : undefined}>
                         {label}{key && sortIcon(key)}
                       </th>
@@ -255,110 +283,122 @@ export default function AdminDashboard() {
                   {sorted.map((issue, idx) => {
                     const isUpdating = updating.has(issue._id);
                     const flashState = flash[issue._id];
-                    const rowCls =
-                      flashState === 'success' ? 'bg-green-50'
-                      : flashState === 'error' ? 'bg-red-50'
-                      : idx % 2 === 0 ? 'bg-white hover:bg-slate-50/80' : 'bg-slate-50/40 hover:bg-slate-50';
+                    const rowBg = flashState === 'success' ? '#f0fdf4'
+                      : flashState === 'error' ? '#fef2f2'
+                      : idx % 2 === 0 ? 'white' : '#fafafa';
 
-                    const days = Math.floor((Date.now() - new Date(issue.createdAt)) / 86400000);
-                    const ageCls = days <= 3 ? 'text-green-600' : days <= 7 ? 'text-yellow-600' : 'text-red-500';
+                    const days   = Math.floor((Date.now() - new Date(issue.createdAt)) / 86400000);
+                    const ageClr = days <= 3 ? '#10b981' : days <= 7 ? '#f59e0b' : '#ef4444';
+
+                    const sc = STATUS_CFG[issue.status] || STATUS_CFG['Submitted'];
+                    const pc = PRIORITY_CFG[issue.priority] || PRIORITY_CFG.low;
 
                     return (
-                      <tr key={issue._id} className={`border-b border-slate-50 transition-colors duration-300 ${rowCls}`}>
-
-                        {/* # */}
-                        <td className="px-4 py-3.5 text-xs text-slate-400 font-mono">{idx + 1}</td>
-
-                        {/* Title */}
-                        <td className="px-4 py-3.5 max-w-[180px]">
-                          <p className="font-semibold text-brand-900 truncate text-sm" title={issue.title}>
+                      <tr key={issue._id} style={{
+                        borderBottom:'1px solid #f1f5f9',
+                        background: rowBg,
+                        transition:'background 0.3s ease',
+                      }}>
+                        <td style={{ padding:'0.875rem 1rem', fontSize:'0.7rem', color:'#94a3b8', fontWeight:700, fontFamily:'monospace' }}>
+                          {idx + 1}
+                        </td>
+                        <td style={{ padding:'0.875rem 1rem', maxWidth:'180px' }}>
+                          <p style={{ fontWeight:700, color:'#1e293b', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', margin:0 }} title={issue.title}>
                             {issue.title}
                           </p>
                           {issue.location?.address && (
-                            <p className="text-xs text-slate-400 truncate">{issue.location.address}</p>
+                            <p style={{ fontSize:'0.7rem', color:'#94a3b8', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', margin:0 }}>
+                              {issue.location.address}
+                            </p>
                           )}
                         </td>
-
-                        {/* Category */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100
-                            px-2.5 py-1 rounded-full capitalize font-semibold">
+                        <td style={{ padding:'0.875rem 1rem', whiteSpace:'nowrap' }}>
+                          <span style={{
+                            display:'inline-flex', alignItems:'center', gap:'0.25rem',
+                            background:'#f5f3ff', color:'#6d28d9',
+                            border:'1px solid #ddd6fe',
+                            padding:'0.25rem 0.625rem', borderRadius:'9999px',
+                            fontSize:'0.7rem', fontWeight:700, textTransform:'capitalize',
+                          }}>
                             {CATEGORY_ICONS[issue.category]} {issue.category}
                           </span>
                         </td>
-
-                        {/* Priority */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <span className={`text-xs font-bold px-2.5 py-1 rounded-full capitalize ${PRIORITY_BADGE[issue.priority] || ''}`}>
-                            {issue.priority}
+                        <td style={{ padding:'0.875rem 1rem', whiteSpace:'nowrap' }}>
+                          <span style={{
+                            background: pc.bg, color: pc.text,
+                            padding:'0.25rem 0.625rem', borderRadius:'9999px',
+                            fontSize:'0.7rem', fontWeight:700, textTransform:'capitalize',
+                          }}>
+                            {issue.priority === 'high' ? '🔴' : issue.priority === 'medium' ? '🟠' : '🟢'} {issue.priority}
                           </span>
                         </td>
-
-                        {/* Status */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_BADGE[issue.status] || ''}`}>
+                        <td style={{ padding:'0.875rem 1rem', whiteSpace:'nowrap' }}>
+                          <span style={{
+                            display:'inline-flex', alignItems:'center', gap:'0.25rem',
+                            background: sc.bg, color: sc.text,
+                            padding:'0.25rem 0.625rem', borderRadius:'9999px',
+                            fontSize:'0.7rem', fontWeight:700,
+                          }}>
+                            <span style={{ width:'6px', height:'6px', borderRadius:'9999px', background: sc.dot }} />
                             {issue.status}
                           </span>
                         </td>
-
-                        {/* Reporter */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-6 h-6 rounded-full bg-brand-700 flex items-center justify-center
-                              text-white text-[10px] font-bold shrink-0">
+                        <td style={{ padding:'0.875rem 1rem', whiteSpace:'nowrap' }}>
+                          <div style={{ display:'flex', alignItems:'center', gap:'0.375rem' }}>
+                            <div style={{
+                              width:'1.5rem', height:'1.5rem', borderRadius:'9999px',
+                              background:'linear-gradient(135deg,#6366f1,#7c3aed)',
+                              color:'white', fontSize:'0.6rem', fontWeight:800,
+                              display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
+                            }}>
                               {issue.reportedBy?.name?.[0]?.toUpperCase() || '?'}
                             </div>
-                            <span className="text-xs text-slate-700 truncate max-w-[80px]" title={issue.reportedBy?.name}>
+                            <span style={{ fontSize:'0.75rem', color:'#475569', fontWeight:600, maxWidth:'80px', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                               {issue.reportedBy?.name || '—'}
                             </span>
                           </div>
                         </td>
-
-                        {/* Date */}
-                        <td className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-400">
-                          {new Date(issue.createdAt).toLocaleDateString('en-IN',
-                            { day: 'numeric', month: 'short', year: '2-digit' })}
+                        <td style={{ padding:'0.875rem 1rem', whiteSpace:'nowrap', fontSize:'0.75rem', color:'#64748b' }}>
+                          {new Date(issue.createdAt).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'2-digit' })}
                         </td>
-
-                        {/* Age */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <span className={`text-xs font-bold ${ageCls}`}>{days}d</span>
+                        <td style={{ padding:'0.875rem 1rem', whiteSpace:'nowrap' }}>
+                          <span style={{ fontSize:'0.75rem', fontWeight:800, color:ageClr }}>{days}d</span>
                         </td>
-
-                        {/* Actions */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
+                        <td style={{ padding:'0.875rem 1rem', whiteSpace:'nowrap' }}>
                           {isUpdating ? (
-                            <div className="flex items-center gap-1.5">
-                              <svg className="animate-spin h-3.5 w-3.5 text-brand-600" viewBox="0 0 24 24" fill="none">
+                            <div style={{ display:'flex', alignItems:'center', gap:'0.375rem' }}>
+                              <svg className="animate-spin" style={{ width:'0.875rem', height:'0.875rem', color:'#6366f1' }} viewBox="0 0 24 24" fill="none">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
                               </svg>
-                              <span className="text-xs text-slate-400">Saving…</span>
+                              <span style={{ fontSize:'0.75rem', color:'#94a3b8' }}>Saving…</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-2">
+                            <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
                               <select value={issue.status}
-                                onChange={(e) => handleAction(issue._id, 'status', e.target.value)}
-                                className="text-xs border border-slate-200 rounded-lg px-2 py-1.5
-                                  bg-white text-slate-700 focus:outline-none focus:ring-1
-                                  focus:ring-brand-400 cursor-pointer hover:border-brand-300 transition"
-                                title="Update Status">
+                                onChange={e => handleAction(issue._id, 'status', e.target.value)}
+                                style={{
+                                  fontSize:'0.72rem', border:'1.5px solid #e2e8f0',
+                                  borderRadius:'0.5rem', padding:'0.25rem 0.5rem',
+                                  color:'#475569', cursor:'pointer', outline:'none',
+                                  background:'white', fontWeight:600,
+                                }}>
                                 <option value="" disabled>Status</option>
-                                {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                                {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                               </select>
-
                               <select value={issue.assignedDepartment || ''}
-                                onChange={(e) => handleAction(issue._id, 'assignedDepartment', e.target.value)}
-                                className="text-xs border border-slate-200 rounded-lg px-2 py-1.5
-                                  bg-white text-slate-700 focus:outline-none focus:ring-1
-                                  focus:ring-brand-400 cursor-pointer hover:border-brand-300 transition"
-                                title="Assign Department">
+                                onChange={e => handleAction(issue._id, 'assignedDepartment', e.target.value)}
+                                style={{
+                                  fontSize:'0.72rem', border:'1.5px solid #e2e8f0',
+                                  borderRadius:'0.5rem', padding:'0.25rem 0.5rem',
+                                  color:'#475569', cursor:'pointer', outline:'none',
+                                  background:'white', fontWeight:600,
+                                }}>
                                 <option value="">Assign Dept</option>
-                                {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                                {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
                               </select>
-
-                              {flashState === 'success' && <span className="text-green-500 text-base">✓</span>}
-                              {flashState === 'error'   && <span className="text-red-500 text-base" title="Failed">✕</span>}
+                              {flashState === 'success' && <span style={{ color:'#22c55e', fontSize:'1rem', fontWeight:900 }}>✓</span>}
+                              {flashState === 'error'   && <span style={{ color:'#ef4444', fontSize:'1rem', fontWeight:900 }} title="Failed">✕</span>}
                             </div>
                           )}
                         </td>
@@ -371,7 +411,7 @@ export default function AdminDashboard() {
           )}
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-5">
+        <p style={{ textAlign:'center', fontSize:'0.75rem', color:'#94a3b8', marginTop:'1.25rem' }}>
           All changes are optimistic and saved to the database in real time.
         </p>
       </div>

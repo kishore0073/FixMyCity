@@ -7,6 +7,9 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const issueRoutes = require('./routes/issueRoutes');
 
+const { setDefaultResultOrder } = require('dns');
+setDefaultResultOrder('ipv4first');
+
 // NOTE: socket.io is not in package.json yet.
 // Run: npm install socket.io  — before using real-time features.
 const { Server } = require('socket.io');
